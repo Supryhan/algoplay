@@ -403,13 +403,66 @@ object TwentyOneListTasks extends App {
     math.pow(2, p + 1).toInt
   }
   println(s"Current value: 10 and next power of two is: ${nextPowerOfTwo(10)}")
+  println()
 
   /**
    * Task 11: Multiply all elements and calculate individual contributions to the product.
    */
-  def product(list: List[Int]): Int = ???
+  def product(list: List[Int]): Int =
+    list.foldLeft(1)(_ * _)
 
-  def contributionsToProduct(list: List[Int], product: Int): List[Int] = ???
+  def contributionsToProduct(list: List[Int], product: Int): List[Int] = {
+    val suffixProducts: List[Int] = list.scanRight(1)(_ * _)
+    val actualProduct: Int = suffixProducts.head
+    require(product == actualProduct, s"Expected product $actualProduct, got $product")
+
+    val prefixProducts = list.scanLeft(1)(_ * _)
+    prefixProducts.lazyZip(suffixProducts.tail).map(_ * _)
+  }
+
+  val productTask = List(
+    (Nil, 1),
+    (List(0), 0),
+    (List(7), 7),
+    (List(2, 4, 6), 48),
+    (List(1), 1),
+    (List(-1), -1),
+    (List(1, 0, 3), 0),
+  )
+
+  productTask.foreach {
+    case (xs, expectedProduct) =>
+      val actualProduct = product(xs)
+      assert(
+        expectedProduct == actualProduct,
+        s"Expected $expectedProduct, but got $actualProduct"
+      )
+  }
+  println(s"product: all ${productTask.size} test cases passed.")
+
+
+  val contributionTask = List(
+    (Nil, Nil),
+    (List(0), List(1)),
+    (List(7), List(1)),
+    (List(2, 4, 6), List(24, 12, 8)),
+    (List(1), List(1)),
+    (List(-1), List(1)),
+    (List(1, 0, 3), List(0, 3, 0)),
+    (List(-2, 3, 4), List(12, -8, -6)),
+    (List(-2, 0, 0, 4), List(0, 0, 0, 0)),
+  )
+  println(s"contributionsToProduct: all ${contributionTask.size} test cases passed.")
+
+  contributionTask.foreach {
+    case (xs, expectedXs) =>
+      val actualContribution = contributionsToProduct(xs, product(xs))
+      assert(
+        expectedXs == actualContribution,
+        s"Expected $expectedXs, but got $actualContribution"
+      )
+  }
+  println()
 
   /**
    * Task 12: Remove all occurrences of a specified element and verify if the list still contains any element.
