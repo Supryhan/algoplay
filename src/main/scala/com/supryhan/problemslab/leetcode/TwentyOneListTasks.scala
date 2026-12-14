@@ -402,6 +402,7 @@ object TwentyOneListTasks extends App {
     val p = math.floor(math.log(x) / math.log(2)).toInt
     math.pow(2, p + 1).toInt
   }
+
   println(s"Current value: 10 and next power of two is: ${nextPowerOfTwo(10)}")
   println()
 
@@ -452,7 +453,6 @@ object TwentyOneListTasks extends App {
     (List(-2, 3, 4), List(12, -8, -6)),
     (List(-2, 0, 0, 4), List(0, 0, 0, 0)),
   )
-  println(s"contributionsToProduct: all ${contributionTask.size} test cases passed.")
 
   contributionTask.foreach {
     case (xs, expectedXs) =>
@@ -462,14 +462,38 @@ object TwentyOneListTasks extends App {
         s"Expected $expectedXs, but got $actualContribution"
       )
   }
+  println(s"contributionsToProduct: all ${contributionTask.size} test cases passed.")
   println()
 
   /**
-   * Task 12: Remove all occurrences of a specified element and verify if the list still contains any element.
+   * Task 12: Remove all occurrences of a specified element and check whether the list contains the specified element.
    */
-  def removeAll[A](list: List[A], elem: A): List[A] = ???
+  def removeAll[A](list: List[A], elem: A): List[A] = {
+    list.filterNot(_ == elem)
+  }
 
-  def containsElement[A](list: List[A], elem: A): Boolean = ???
+  def containsElement[A](list: List[A], elem: A): Boolean = {
+    list.contains(elem)
+  }
+
+  val removeAndContains = List(
+    (List(), 1),
+    (Nil, 1),
+    (List(0, 1, 2, 3, 4), 4),
+    (List(0, 0, 1, 2, 1, 0), 0),
+    (List(-1, 0, 3, -10, -1, 4), -1),
+  )
+
+  removeAndContains.foreach {
+    case (list, elem) =>
+      val r1 = removeAll(list, elem)
+      val r2 = containsElement(r1, elem)
+      assert(r2 == false,
+        s"The value: $elem should not be in resulting list: $r1")
+  }
+
+  println(s"containsElement: all ${removeAndContains.size} test cases passed.")
+  println()
 
   /**
    * Task 13: Find the smallest difference and identify pairs of elements with this difference.
