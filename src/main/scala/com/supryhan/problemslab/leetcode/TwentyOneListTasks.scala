@@ -2,6 +2,8 @@ package com.supryhan.problemslab.leetcode
 
 import cats.data.OptionT
 
+import scala.annotation.tailrec
+
 object TwentyOneListTasks extends App {
 
   /**
@@ -468,13 +470,11 @@ object TwentyOneListTasks extends App {
   /**
    * Task 12: Remove all occurrences of a specified element and check whether the list contains the specified element.
    */
-  def removeAll[A](list: List[A], elem: A): List[A] = {
+  def removeAll[A](list: List[A], elem: A): List[A] =
     list.filterNot(_ == elem)
-  }
 
-  def containsElement[A](list: List[A], elem: A): Boolean = {
+  def containsElement[A](list: List[A], elem: A): Boolean =
     list.contains(elem)
-  }
 
   val removeAndContains = List(
     (List(), 1),
@@ -496,11 +496,59 @@ object TwentyOneListTasks extends App {
   println()
 
   /**
-   * Task 13: Find the smallest difference and identify pairs of elements with this difference.
+   * Task 13 — Smallest Difference
+   *
+   * Given a list of integers in any order, find the smallest absolute
+   * difference between elements at two distinct positions.
+   * Return None if the list contains fewer than two elements.
+   *
+   * Given the minimum difference for the same list, return all distinct
+   * pairs of values with that difference. If diff is None, return an empty
+   * list without traversing the input.
+   *
+   * Write each pair as (a, b) with a <= b, and sort the result by a, then by b.
+   * A pair (a, a) is valid if a occurs at least twice in the input.
    */
-  def smallestDifference(list: List[Int]): Int = ???
+  def smallestDifference(list: List[Int]): Option[Long] = {
+    val sorted: List[Int] = list.sortWith(_ < _)
 
-  def pairsWithSmallestDifference(list: List[Int], diff: Int): List[(Int, Int)] = ???
+    @tailrec
+    def inner(head: Int, tail: List[Int], minDiff: Long): Option[Long] = {
+      tail match {
+        case Nil => Some(minDiff)
+        case x :: xs =>
+          val difference = x.toLong - head.toLong
+          inner(x, xs, math.min(minDiff, difference))
+      }
+    }
+
+    sorted match {
+      case Nil => None
+      case _ :: Nil => None
+      case first :: second :: rest => inner(second, rest, second.toLong - first.toLong)
+    }
+  }
+
+  def pairsWithSmallestDifference(
+    list: List[Int],
+    diff: Option[Long]
+  ): List[(Int, Int)] = ???
+
+  val smallestList: List[(List[Int], Option[Long])] = List(
+    (List(1, 2), Some(1L)),
+    (List(1, 2, 3), Some(1L)),
+    (List(1), None),
+    (Nil, None),
+    (List(1, 3, 10), Some(2)),
+    (List(1, 10, 20), Some(9)),
+    (List(4, 0, 4), Some(0L)),
+    (List(1, 20, 10), Some(9)),
+    (List(1, 20, -10), Some(11)),
+    (List(Int.MinValue, -1), Some(Int.MaxValue.toLong)),
+    (List(Int.MinValue, Int.MaxValue), Some(4_294_967_295L)),
+    (List(Int.MinValue, Int.MinValue + 1, Int.MaxValue), Some(1)),
+  )
+
 
   /**
    * Task 14: Zip two lists and unzip them back to original lists.
