@@ -533,29 +533,17 @@ object TwentyOneListTasks extends App {
     list: List[Int],
     diff: Option[Long]
   ): List[(Int, Int)] = {
-    if (diff == None)
-      Nil
-    else {
-      val pureDiff = diff.get
-      val sortedList = list.sortWith(_ < _)
-      val acc = List.empty[(Int, Int)]
-
-      @tailrec
-      def cutOffLast(list1: List[Int], acc1: List[Int]): List[Int] =
-        list1 match {
-          case x :: Nil => acc1
-          case x :: xs => cutOffLast(xs, x :: acc1)
-        }
-
-      val list1 = cutOffLast(sortedList, Nil).reverse
-      val list2 = sortedList.tail
-
-      val zipped = list1.zip(list2)
-
-      zipped.filter {
-          case (z1, z2) => (z2.toLong - z1.toLong) == pureDiff
-        }
-        .distinct
+    diff match {
+      case None => Nil
+      case Some(pureDiff) =>
+        val sortedList = list.sortWith(_ < _)
+        val shiftedList = sortedList.drop(1)
+        sortedList
+          .zip(shiftedList)
+          .filter {
+            case (z1, z2) => (z2.toLong - z1.toLong) == pureDiff
+          }
+          .distinct
     }
   }
 
@@ -594,7 +582,8 @@ object TwentyOneListTasks extends App {
       assert(expectedPairs == actualPairs)
   }
   assert(pairsWithSmallestDifference(List(1, 2), None) == Nil)
-  println(s"pairsWithSmallestDifference: all ${smallestListTestSet.size + 1} test cases passed.")
+  assert(pairsWithSmallestDifference(Nil, Some(0L)) == Nil)
+  println(s"pairsWithSmallestDifference: all ${smallestListTestSet.size + 2} test cases passed.")
   println()
 
   /**
