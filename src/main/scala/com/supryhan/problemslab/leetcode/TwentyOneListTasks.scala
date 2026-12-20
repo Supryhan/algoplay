@@ -549,6 +549,14 @@ object TwentyOneListTasks extends App {
     (List(Int.MinValue, Int.MinValue + 1, Int.MaxValue), Some(1)),
   )
 
+  smallestList.foreach {
+    case (list, diff) =>
+      val smallestValue = smallestDifference(list)
+      assert(diff == smallestValue)
+  }
+  println(s"smallestDifference: all ${smallestList.size} test cases passed.")
+  println()
+
 
   /**
    * Task 14: Zip two lists and unzip them back to original lists.
