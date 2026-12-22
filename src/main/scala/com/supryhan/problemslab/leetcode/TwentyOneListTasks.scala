@@ -589,9 +589,39 @@ object TwentyOneListTasks extends App {
   /**
    * Task 14: Zip two lists and unzip them back to original lists.
    */
-  def zipLists[A, B](list: List[A], ys: List[B]): List[(A, B)] = ???
+  def zipLists[A, B](list: List[A], ys: List[B]): List[(A, B)] =
+    list.zip(ys)
 
-  def unzipLists[A, B](zs: List[(A, B)]): (List[A], List[B]) = ???
+  def unzipLists[A, B](zs: List[(A, B)]): (List[A], List[B]) = {
+    val result = zs.foldLeft((List.empty[A], List.empty[B])) {
+      (acc, item) =>
+        val list1 = item._1 :: acc._1
+        val list2 = item._2 :: acc._2
+        (list1, list2)
+    }
+    (result._1.reverse -> result._2.reverse)
+  }
+
+  val zippingLists = List(
+    (List(1, 2, 3, 0), List(4, 5, 6, 9), List((1, 4), (2, 5), (3, 6), (0, 9))),
+    (List("1", "2", "3"), List("4", "5", "6"), List(("1", "4"), ("2", "5"), ("3", "6"))),
+  )
+
+  zippingLists.foreach {
+    case (list1, list2, expectedZippedList) =>
+      val actual = zipLists(list1, list2)
+      assert(expectedZippedList == actual)
+  }
+  println(s"zipLists: ${zippingLists.size} test cases passed.")
+  println()
+
+  zippingLists.foreach {
+    case (expectedList1, expectedList2, zippedList) =>
+      val actualZippedList = unzipLists(zippedList)
+      assert((expectedList1, expectedList2) == actualZippedList)
+  }
+  println(s"zipLunzipListsists: ${zippingLists.size} test cases passed.")
+  println()
 
   /**
    * Task 15: Filter even numbers and verify if all numbers in the acc are even.
