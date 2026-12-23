@@ -589,26 +589,44 @@ object TwentyOneListTasks extends App {
   /**
    * Task 14: Zip two lists and unzip them back to original lists.
    */
-  def zipLists[A, B](list: List[A], ys: List[B]): List[(A, B)] =
-    list.zip(ys)
+  def zipLists[A, B](listA: List[A], listB: List[B]): List[(A, B)] = {
+    @tailrec
+    def loop(
+      left: List[A],
+      right: List[B],
+      reversedPairs: List[(A, B)]
+    ): List[(A, B)] =
+      (left, right) match {
+        case (headA :: tailA, headB :: tailB) =>
+          loop(tailA, tailB, (headA, headB) :: reversedPairs)
+        case _ =>
+          reversedPairs.reverse
+      }
+
+    loop(listA, listB, Nil)
+  }
 
   def unzipLists[A, B](zs: List[(A, B)]): (List[A], List[B]) = {
-    val result = zs.foldLeft((List.empty[A], List.empty[B])) {
-      (acc, item) =>
-        val list1 = item._1 :: acc._1
-        val list2 = item._2 :: acc._2
-        (list1, list2)
+    val (resultA, resultB) = zs.foldLeft((List.empty[A], List.empty[B])) {
+      case ((accA, accB), (zA, zB)) => (zA :: accA, zB :: accB)
     }
-    (result._1.reverse -> result._2.reverse)
+    (resultA.reverse, resultB.reverse)
   }
 
   val zippingLists = List(
-    (List(1, 2, 3, 0), List(4, 5, 6, 9), List((1, 4), (2, 5), (3, 6), (0, 9))),
-    (List("1", "2", "3"), List("4", "5", "6"), List(("1", "4"), ("2", "5"), ("3", "6"))),
+    (List(1, 2, 3, 0), List(4, 5, 6, 9), List((1, 4), (2, 5), (3, 6), (0, 9))
+      , (List(1, 2, 3, 0), List(4, 5, 6, 9))),
+    (List("1", "2", "3"), List("4", "5", "6"), List(("1", "4"), ("2", "5"), ("3", "6"))
+      , (List("1", "2", "3"), List("4", "5", "6"))),
+    (List(1, 2, 3), List("4", "5", "6"), List((1, "4"), (2, "5"), (3, "6"))
+      , (List(1, 2, 3), List("4", "5", "6"))),
+    (List(1, 2, 3, 10, 12, 13), List(4, 5, 6, 9), List((1, 4), (2, 5), (3, 6), (10, 9))
+      , (List(1, 2, 3, 10), List(4, 5, 6, 9))),
+    (Nil, List(1, 2, 3), Nil, (Nil, Nil)),
   )
 
   zippingLists.foreach {
-    case (list1, list2, expectedZippedList) =>
+    case (list1, list2, expectedZippedList, _) =>
       val actual = zipLists(list1, list2)
       assert(expectedZippedList == actual)
   }
@@ -616,9 +634,9 @@ object TwentyOneListTasks extends App {
   println()
 
   zippingLists.foreach {
-    case (expectedList1, expectedList2, zippedList) =>
+    case (_, _, zippedList, unzippedLists) =>
       val actualZippedList = unzipLists(zippedList)
-      assert((expectedList1, expectedList2) == actualZippedList)
+      assert(unzippedLists == actualZippedList)
   }
   println(s"zipLunzipListsists: ${zippingLists.size} test cases passed.")
   println()
