@@ -642,11 +642,36 @@ object TwentyOneListTasks extends App {
   println()
 
   /**
-   * Task 15: Filter even numbers and verify if all numbers in the acc are even.
+   * Task 15: Keep only the even numbers in a list. Given a list, check whether every element is even.
    */
-  def filterEvens(list: List[Int]): List[Int] = ???
+  def filterEvens(list: List[Int]): List[Int] = list.filter(_ % 2 == 0)
 
-  def allEvens(list: List[Int]): Boolean = ???
+  def allEvens(list: List[Int]): Boolean = list.forall(num => num % 2 == 0)
+
+  val evenNumberLists = List(
+    (List(1,2,3), List(2), false),
+    (List(1,2,3,4), List(2,4), false),
+    (List(), Nil, true),
+    (List(2,4), List(2,4), true),
+    (List(0), List(0), true),
+    (List(-3, -1, 5), Nil, false),
+    (List(-4, 0, 2), List(-4, 0, 2), true),
+  )
+
+  evenNumberLists.foreach {
+    case (inputList, expectedList, _) =>
+      val actualList = filterEvens(inputList)
+      assert(expectedList == actualList)
+  }
+  println(s"filterEvens: ${evenNumberLists.size} cases passed.")
+
+  evenNumberLists.foreach {
+    case (inputList, _, isAllExpectedEven) =>
+      val isAllActualEven = allEvens(inputList)
+      assert(isAllExpectedEven == isAllActualEven)
+  }
+  println(s"allEvens: ${evenNumberLists.size} cases passed.")
+  println()
 
   /**
    * Task 16: Sort strings by length and shuffle them to original randomness.
