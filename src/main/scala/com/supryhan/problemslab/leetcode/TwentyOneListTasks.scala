@@ -674,11 +674,61 @@ object TwentyOneListTasks extends App {
   println()
 
   /**
-   * Task 16: Sort strings by length and shuffle them to original randomness.
+   * Task 16 — Sort by Length and Restore Selection Order
+   *
+   * 1. Sort the strings by length in ascending order. Preserve the original
+   *    relative order of strings with the same length.
+   *
+   * 2. Given a selection and the original list, return the selected strings
+   *    in the order in which they occur in the original list.
+   *
+   *    The selection may contain fewer, more, or different strings than the
+   *    original list. Ignore strings that do not occur in the original.
+   *    For each string, keep at most as many occurrences as appear in the
+   *    selection, taking the earliest matching occurrences from the original.
    */
-  def sortByLength(list: List[String]): List[String] = ???
+  def sortByLength(strings: List[String]): List[String] =
+    strings.distinct.sortBy(_.length)
 
-  def shuffleToOriginal(list: List[String], original: List[String]): List[String] = ???
+  def restoreOriginalOrder(
+    selected: List[String],
+    original: List[String]
+  ): List[String] = {
+    val wordsQuantity: Map[String, Int] = Map.empty
+    selected.foldLeft(wordsQuantity) {
+      (acc, word) => {
+        acc.updated(word, acc.getOrElse(word, 0) + 1)
+      }
+    }
+    val result = original.foldLeft(List.empty[String]) {
+      (acc, word) => {
+        if(wordsQuantity.getOrElse(word, 0) > 0) {
+          wordsQuantity.updated(word, wordsQuantity.getOrElse(word, 0) - 1)
+          word :: acc
+        }
+      }
+    }
+
+  }
+
+  val listToSortByLength = List(
+    (List("dddd", "a", "bb", "ccc"), List("a", "bb", "ccc", "dddd"), List("dddd", "a")),
+    (List("zz", "aa", "mm"), List("zz", "aa", "mm"), Nil),
+    (List("bbb", "zz", "a", "aa", "d", "mm"), List("a", "d", "zz", "aa", "mm", "bbb"), Nil),
+    (List("go", "up", "go"), List("go", "up"), Nil),
+    (List("bb", "z", "aa", "bb", "y", "cc", "aa"), List("z", "y", "bb", "aa", "cc"), Nil),
+    (List("", "go", "", "up", "go"), List("", "go", "up"), Nil),
+  )
+
+  listToSortByLength.foreach {
+    case (listStrings, expectedSortedList, originals) =>
+      val actualSorted = sortByLength(listStrings)
+      assert(actualSorted == expectedSortedList)
+  }
+  println(s"sortByLength: ${listToSortByLength.size} cases passed.")
+  println()
+
+
 
   /**
    * Task 17: Convert integers to strings and parse them back to integers.
