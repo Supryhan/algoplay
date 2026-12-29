@@ -694,21 +694,22 @@ object TwentyOneListTasks extends App {
     selected: List[String],
     original: List[String]
   ): List[String] = {
-    val wordsQuantity: Map[String, Int] = Map.empty
-    selected.foldLeft(wordsQuantity) {
-      (acc, word) => {
-        acc.updated(word, acc.getOrElse(word, 0) + 1)
-      }
-    }
-    val result = original.foldLeft(List.empty[String]) {
-      (acc, word) => {
-        if(wordsQuantity.getOrElse(word, 0) > 0) {
-          wordsQuantity.updated(word, wordsQuantity.getOrElse(word, 0) - 1)
-          word :: acc
-        }
-      }
+    val counts = selected.foldLeft(Map.empty[String, Int]) { (acc, word) =>
+      acc.updated(word, acc.getOrElse(word, 0) + 1)
     }
 
+    val (_, reversedResult) =
+      original.foldLeft((counts, List.empty[String])) {
+        case ((remaining, result), word) =>
+          val count = remaining.getOrElse(word, 0)
+
+          if (count > 0)
+            (remaining.updated(word, count - 1), word :: result)
+          else
+            (remaining, result)
+      }
+
+    reversedResult.reverse
   }
 
   val listToSortByLength = List(
@@ -727,7 +728,22 @@ object TwentyOneListTasks extends App {
   }
   println(s"sortByLength: ${listToSortByLength.size} cases passed.")
   println()
+  val restoreOrderCases = List(
+    (List("go", "home"), List("home", "stay", "go"), List("home", "go")),
+    (List("now", "go"), List("go", "now", "go"), List("go", "now")),
+    (List("go", "go", "go", "now", "new"), List("go", "now", "go"), List("go", "now", "go")),
+    (Nil, List("go"), Nil),
+    (List("go"), Nil, Nil),
+  )
 
+  restoreOrderCases.foreach {
+    case (selected, original, expected) =>
+      val actual = restoreOriginalOrder(selected, original)
+      assert(actual == expected, s"Expected $expected for $selected in $original, got $actual")
+  }
+
+  println(s"restoreOriginalOrder: ${restoreOrderCases.size} cases passed.")
+  println()
 
 
   /**
